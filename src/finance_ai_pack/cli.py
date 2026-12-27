@@ -134,7 +134,7 @@ def run_month_end(period: str, settings: Settings | None = None, tra_file: Path 
     unmatched_transactions = rollup["total_statement_lines"] - rollup["total_reconciled_lines"]
     unexplained_amount = float(sum(abs(b["tie_out"]["difference"]) for b in bank["banks"]))
     vat_monthly_differences = [
-        max(abs(float(row["input_difference"])), abs(float(row["output_difference"]))) for row in vat["monthly_summary"]
+        abs(float(row[key])) for row in vat["monthly_summary"] for key in ("input_difference", "output_difference")
     ]
 
     status = evaluate(

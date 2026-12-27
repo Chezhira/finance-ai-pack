@@ -10,7 +10,7 @@ Month-end close on a multi-entity Odoo 18 instance means chasing the same three 
 |---|---|
 | `run bank_recon --period YYYY-MM` | Discovers bank journals → fetches statement lines → reconciles → aging buckets → tie-out vs ledger → artifacts |
 | `run vat_pack --period_from YYYY-MM` | Loads Odoo VAT tax lines + TRA CSV/XLSX → monthly difference → exception register by category → HTML narrative |
-| `run month_end --period YYYY-MM` | Runs both above → evaluates GREEN / AMBER / RED gating → checks for CFO override → final proceed decision |
+| `run month_end --period YYYY-MM` | Runs both above → evaluates GREEN / AMBER / RED gating → holds RED for correction → final proceed decision |
 
 **Outputs per command:** JSON · CSV · XLSX · HTML — written to `outputs/`, gitignored.
 
@@ -40,7 +40,7 @@ finance-ai-pack/
 ├── fixtures/
 │   ├── odoo_statement_lines/     # banks.json + per-bank per-period line fixtures
 │   ├── vat/                      # TRA templates + Odoo VAT line fixtures
-│   └── overrides/                # Month-end RED override approvals
+│   └── overrides/                # Historical fixture only
 └── tests/                        # 20 unit tests, 1 live integration (opt-in)
 ```
 
@@ -115,7 +115,7 @@ The `month_end` command evaluates three signals against configurable thresholds 
 | Unexplained amount | 0 | ≤ 1,000 | > 1,000 |
 | Max VAT monthly difference | 0 | ≤ 250 | > 250 |
 
-A **RED** status blocks proceed unless a manual override exists in `fixtures/overrides/month_end_overrides.json` with an approver name.
+A **RED** status blocks proceed until corrected and rerun. Local override files cannot authenticate an independent approver and are ignored.
 
 ---
 

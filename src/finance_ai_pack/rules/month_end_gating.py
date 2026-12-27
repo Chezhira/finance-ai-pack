@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import json
+import math
 from pathlib import Path
 
 RED = "RED"
@@ -50,6 +50,12 @@ def _load_thresholds() -> dict:
 def evaluate(
     unmatched_transactions: int, unexplained_amount: float, vat_monthly_differences: list[float] | None = None
 ) -> str:
+    if type(unmatched_transactions) is not int or unmatched_transactions < 0:
+        return RED
+    values = [unexplained_amount, *(vat_monthly_differences or [])]
+    if any(type(v) not in (int, float) or not math.isfinite(v) for v in values):
+        return RED
+    unexplained_amount = abs(unexplained_amount)
     thresholds = _load_thresholds()
     amber = thresholds.get("amber", {})
     green = thresholds.get("green", {})
@@ -75,7 +81,5 @@ def evaluate(
 
 
 def can_proceed(status: str, overrides_file: Path) -> bool:
-    if status != RED:
-        return True
-    overrides = json.loads(overrides_file.read_text())
-    return bool(overrides)
+    """Fixture files cannot authenticate a reviewer. Hold RED until a clean rerun."""
+    return status in (GREEN, AMBER)
